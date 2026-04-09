@@ -2,7 +2,7 @@
 name = "pdf-thumb"
 version = "0.3.1"
 authors = ["zxrs"]
-edition = "2021"
+edition = "2024"
 license = "MIT"
 description = "PDF thumbnail image generator for Windows"
 repository = "https://github.com/zxrs/pdf-thumb"
@@ -11,11 +11,11 @@ categories = ["multimedia::images", "os::windows-apis"]
 documentation = "https://zxrs.github.io/pdf-thumb-docs/pdf_thumb/"
 
 [dependencies]
-thiserror = "2.0"
-windows-future = "0.1"
+thiserror = "=2.0.18"
+windows-future = "=0.3.2"
 
 [dependencies.windows]
-version = "0.60"
+version = "=0.62.2"
 features = [
     "Data_Pdf",
     "Storage",

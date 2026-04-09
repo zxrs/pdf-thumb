@@ -39,19 +39,16 @@
 
 #![cfg(target_os = "windows")]
 
-use std::{
-    ops::{Deref, DivAssign},
-    path::Path,
-};
+use std::{ops::Deref, path::Path};
 use thiserror::Error;
 use windows::{
-    core::{GUID, HSTRING},
     Data::Pdf::{PdfDocument as PdfDocument_, PdfPage as PdfPage_, PdfPageRenderOptions},
     Foundation,
     Storage::{
         StorageFile,
         Streams::{DataReader, DataWriter, InMemoryRandomAccessStream},
     },
+    core::{GUID, HSTRING},
 };
 use windows_future::{IAsyncAction, IAsyncOperation};
 
@@ -120,19 +117,14 @@ impl TryFrom<Options> for PdfPageRenderOptions {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Default, Clone, Copy)]
 pub enum ImageFormat {
+    #[default]
     Png,
     Bmp,
     Jpeg,
     Tiff,
     Gif,
-}
-
-impl Default for ImageFormat {
-    fn default() -> Self {
-        Self::Png
-    }
 }
 
 impl ImageFormat {
@@ -162,17 +154,17 @@ impl PdfDocument {
         let stream = InMemoryRandomAccessStream::new()?;
         let writer = DataWriter::CreateDataWriter(&stream)?;
         writer.WriteBytes(pdf)?;
-        writer.StoreAsync()?.get()?;
-        writer.FlushAsync()?.get()?;
+        writer.StoreAsync()?.join()?;
+        writer.FlushAsync()?.join()?;
         writer.DetachStream()?;
-        let doc = PdfDocument_::LoadFromStreamAsync(&stream)?.get()?;
+        let doc = PdfDocument_::LoadFromStreamAsync(&stream)?.join()?;
         Ok(Self { doc })
     }
 
     /// Open a PDF document from a path.
     pub fn open<P: AsRef<Path>>(path: P) -> Result<Self, PdfThumbError> {
-        let file = get_file(path)?.get()?;
-        let doc = open(&file)?.get()?;
+        let file = get_file(path)?.join()?;
+        let doc = open(&file)?.join()?;
         Ok(Self { doc })
     }
 
@@ -204,7 +196,7 @@ impl PdfDocument {
     pub fn thumb_with_options(&self, options: Options) -> Result<Vec<u8>, PdfThumbError> {
         let page = self.get_page(options.page)?;
         let output = InMemoryRandomAccessStream::new()?;
-        render(page, &output, options)?.get()?;
+        render(page, &output, options)?.join()?;
         read_bytes(output)
     }
 
@@ -247,7 +239,7 @@ fn read_bytes(output: InMemoryRandomAccessStream) -> Result<Vec<u8>, PdfThumbErr
     let input = output.GetInputStreamAt(0)?;
     let reader = DataReader::CreateDataReader(&input)?;
     let size = output.Size()?;
-    reader.LoadAsync(size as u32)?.get()?;
+    reader.LoadAsync(size as u32)?.join()?;
     let mut buf = vec![0; size as usize];
     reader.ReadBytes(&mut buf)?;
     Ok(buf)

@@ -8,18 +8,18 @@ description = "PDF thumbnail image generator for Windows"
 repository = "https://github.com/zxrs/pdf-thumb"
 keywords = ["pdf", "thumbnail"]
 categories = ["multimedia::images", "os::windows-apis"]
-documentation = "https://zxrs.github.io/pdf-thumb-docs/pdf_thumb/"
 
 [dependencies]
-thiserror = "=2.0.18"
-windows-future = "=0.3.2"
+thiserror = "=2.0.21"
+windows-future = "=0.101.0"
 
 [dependencies.windows]
-version = "=0.62.2"
+version = "=0.101.0"
 features = [
     "Data_Pdf",
     "Storage",
     "Storage_Streams"
 ]
 
-
+[package.metadata.docs.rs]
+default-target = "x86_64-pc-windows-msvc"

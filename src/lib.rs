@@ -4,10 +4,10 @@
 //!
 //! ```rust
 //! use anyhow::Result;
-//! use pdf_thumb::PdfDoc;
+//! use pdf_thumb::PdfDocument;
 //!
 //! fn main() -> Result<()> {
-//!     let pdf = PdfDoc::open("test.pdf")?;
+//!     let pdf = PdfDocument::open("test.pdf")?;
 //!     let thumb = pdf.thumb()?;
 //!     std::fs::write("thumb.png", &thumb)?; // PNG is default.
 //!     Ok(())
@@ -18,11 +18,11 @@
 //!
 //! ```rust
 //! use anyhow::Result;
-//! use pdf_thumb::{ImageFormat, Options, PdfDoc};
+//! use pdf_thumb::{ImageFormat, Options, PdfDocumnet};
 //!
 //! #[tokio::main]
 //! fn main() -> Result<()> {
-//!     let pdf = PdfDoc::open_async("test.pdf").await?;
+//!     let pdf = PdfDocument::open_async("test.pdf").await?;
 //!     let options = Options {
 //!         width: 320,                // Set thumbnail image width.
 //!         format: ImageFormat::Jpeg, // Set thumbnail image format.
